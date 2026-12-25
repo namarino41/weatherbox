@@ -92,6 +92,6 @@ $ cd cronjob
 $ ./add_cronjob.sh
 ```
 
-The display updates every hour, but you can edit to `cronjob/weatherbox` to have the display update at different frequencies.
+The display updates every hour, but you can edit the `cronjob/weatherbox` to have the display update at different intervals.
 
 ![Weatherbox display](resources/weatherbox.jpg)
