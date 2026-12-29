@@ -1,4 +1,0 @@
-{
-    "endpoint": "https://api.darksky.net/forecast/",
-    "apiKey": "<darksky api key>"
-}

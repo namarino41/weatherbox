@@ -3,14 +3,14 @@ import json
 from PIL import Image,ImageDraw,ImageFont
 from datetime import datetime
 
-baseUi = 'display/ui/resources/UI.png'
-currentlyIconPath = 'display/ui/resources/icons/currently/'
-dailyIconPath = 'display/ui/resources/icons/daily/'
-hourlyIconPath = 'display/ui/resources/icons/hourly/'
+baseUi = 'resources/UI.png'
+currentlyIconPath = 'resources/icons/currently/'
+dailyIconPath = 'resources/icons/daily/'
+hourlyIconPath = 'resources/icons/hourly/'
 
 class UIBuilder:
     def __init__(self):
-        self.ui = Image.open(baseUi)
+        self.ui = Image.open(baseUi).convert('RGB')
 
     def date(self, date):
         panel = self._createPanel((400, 30)) 
@@ -29,11 +29,9 @@ class UIBuilder:
         return self
 
     def currently(self, currentlyForecast):
-        # panel = self._createPanel((280, 94))
         panel = self._createPanel((400, 94))
 
         conditions = self._currently(currentlyForecast)
-        # panel.paste(conditions, (0, 0), conditions)
         panel.paste(conditions, (60, 0), conditions)
 
         self.ui.paste(panel, (0, 31), panel)
@@ -72,33 +70,33 @@ class UIBuilder:
         wind = str(int(conditions['windGust']))
 
         # Draw temperature.
-        h,w = draw.textsize("{}\xb0".format(temperature), \
+        w = draw.textlength("{}\xb0".format(temperature), \
             font=ImageFont.truetype('Roboto-Medium.ttf', 35))
-        draw.text((90 + (190 - h) / 2, 2), "{}\xb0".format(temperature), \
+        draw.text((90 + (190 - w) / 2, 2), "{}\xb0".format(temperature), \
             fill='black', font=ImageFont.truetype('Roboto-Medium.ttf', 35))
 
         # Draw 'feels like' temperature.
-        h,w = draw.textsize("Feels like {}\xb0".format(feelsLike), \
+        w = draw.textlength("Feels like {}\xb0".format(feelsLike), \
             font=ImageFont.truetype('Roboto-Medium.ttf', 11))
-        draw.text((90 + (190 - h) / 2, 41), "Feels like {}\xb0".format(feelsLike), \
+        draw.text((90 + (190 - w) / 2, 41), "Feels like {}\xb0".format(feelsLike), \
             fill='black', font=ImageFont.truetype('Roboto-Medium.ttf', 11))
 
         # Draw summary.
-        h,w = draw.textsize("{}".format(summary), \
+        w = draw.textlength("{}".format(summary), \
             font=ImageFont.truetype('Roboto-Medium.ttf', 15))
-        draw.text((90 + (190 - h) / 2, 55), "{}".format(summary), \
+        draw.text((90 + (190 - w) / 2, 55), "{}".format(summary), \
             fill='black', font=ImageFont.truetype('Roboto-Medium.ttf', 15))
 
         # Draw humidity.
-        h,w = draw.textsize("Humidity: {}%".format(humidity), \
+        w = draw.textlength("Humidity: {}%".format(humidity), \
             font=ImageFont.truetype('Roboto-Medium.ttf', 11))
-        draw.text(((180 + (190 / 2) - h) / 2, 75), "Humidity: {}%".format(humidity), \
+        draw.text(((180 + (190 / 2) - w) / 2, 75), "Humidity: {}%".format(humidity), \
             fill='black', font=ImageFont.truetype('Roboto-Medium.ttf', 11))
 
         # Draw wind.
-        h,w = draw.textsize("Wind: {} mph".format(wind), \
+        w = draw.textlength("Wind: {} mph".format(wind), \
             font=ImageFont.truetype('Roboto-Medium.ttf', 11))
-        draw.text((90 + (190 / 2) + ((190 / 2) - h) / 2, 75), "Wind: {} mph".format(wind), \
+        draw.text((90 + (190 / 2) + ((190 / 2) - w) / 2, 75), "Wind: {} mph".format(wind), \
             fill='black', font=ImageFont.truetype('Roboto-Medium.ttf', 11))
 
         return panel
@@ -109,9 +107,9 @@ class UIBuilder:
         
         day = datetime.fromtimestamp(\
             conditions['time']).strftime("%A")
-        h,w = draw.textsize("{}".format(day), \
+        w = draw.textlength("{}".format(day), \
             font=ImageFont.truetype('Roboto-Medium.ttf', 11))
-        draw.text((((79 - h) / 2), 5), day, fill='black', \
+        draw.text((((79 - w) / 2), 5), day, fill='black', \
             font=ImageFont.truetype('Roboto-Medium.ttf', 11))
         
         icon = self._getIcon('daily', conditions['icon'])
@@ -120,19 +118,19 @@ class UIBuilder:
         highTemp = int(conditions['temperatureHigh'])
         lowTemp = int(conditions['temperatureLow'])
 
-        h,w = draw.textsize("{}\xb0 / {}\xb0".format(highTemp, lowTemp), \
+        w = draw.textlength("{}\xb0 / {}\xb0".format(highTemp, lowTemp), \
             font=ImageFont.truetype('Roboto-Medium.ttf', 11))
-        draw.text(((79-h)/2, 65), "{}\xb0 / {}\xb0".format(lowTemp, highTemp), \
+        draw.text(((79-w)/2, 65), "{}\xb0 / {}\xb0".format(lowTemp, highTemp), \
             fill='black', font=ImageFont.truetype('Roboto-Medium.ttf', 11))         
 
-        h,w = draw.textsize(conditions['summary'], \
+        w = draw.textlength(conditions['summary'], \
             font=ImageFont.truetype('Roboto-Medium.ttf', 11))
 
-        if h > 79:
-            h,w = draw.textsize(self._getSummaryFromIcon(conditions['icon']), \
+        if w > 79:
+            w = draw.textlength(self._getSummaryFromIcon(conditions['icon']), \
                 font=ImageFont.truetype('Roboto-Medium.ttf', 11))
 
-        draw.text(((79 - h) / 2, 80), self._getSummaryFromIcon(conditions['icon']),
+        draw.text(((79 - w) / 2, 80), self._getSummaryFromIcon(conditions['icon']),
             fill='black', font=ImageFont.truetype('Roboto-Medium.ttf', 11))
 
         return panel
@@ -144,9 +142,9 @@ class UIBuilder:
         time = datetime.fromtimestamp(conditions['time'])
         time = "{} {}".format(int(time.strftime("%I")), time.strftime('%p'))
 
-        h,w = draw.textsize("{}".format(time), \
+        w = draw.textlength("{}".format(time), \
             font=ImageFont.truetype('Roboto-Medium.ttf', 11))
-        draw.text((((79 - h) / 2), 2), time, fill='black', \
+        draw.text((((79 - w) / 2), 2), time, fill='black', \
             font=ImageFont.truetype('Roboto-Medium.ttf', 11))
 
         icon = self._getIcon('daily', conditions['icon'])
@@ -155,9 +153,9 @@ class UIBuilder:
         temp = int(conditions['temperature'])
         feelsLike = int(conditions['apparentTemperature'])
 
-        h,w = draw.textsize("{}\xb0 / {}\xb0".format(temp, feelsLike), \
+        w = draw.textlength("{}\xb0 / {}\xb0".format(temp, feelsLike), \
             font=ImageFont.truetype('Roboto-Medium.ttf', 11))
-        draw.text(((79-h)/2, 58), "{}\xb0 / {}\xb0".format(temp, feelsLike), \
+        draw.text(((79-w)/2, 58), "{}\xb0 / {}\xb0".format(temp, feelsLike), \
             fill='black', font=ImageFont.truetype('Roboto-Medium.ttf', 11))
 
         return panel
