@@ -2,3 +2,4 @@
 *__pycache__
 *.DS_Store
 weatherbox_server/node_modules
+.env

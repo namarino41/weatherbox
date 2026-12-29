@@ -1,0 +1,4 @@
+requests>=2.31
+Pillow>=10.0
+# Raspberry Pi only — install on the Pi, not on a dev machine
+RPi.GPIO>=0.7

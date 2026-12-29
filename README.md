@@ -6,16 +6,6 @@ Weatherbox is a simple weather display built with a Raspberry Pi and a [Waveshar
 
 ### Software Setup
 
-First, install Node.js. Make sure to download the version of Node.js that corresponds to your Raspberry Pi's architecture.
-
-For Raspberry Pi 4/3 B+ (armv7l):
-
-```bash
-$ wget https://nodejs.org/dist/latest-v12.x/node-v12.6.0-linux-armv7l.tar.gz
-$ tar -xzf node-v12.6.0-linux-armv7l.tar.gz
-$ sudo cp -R node-v12.6.0-linux-armv7l/* /usr/local/
-```
-
 For Raspberry Pi Zero (armv61):
 
 ```bash
