@@ -50,7 +50,6 @@ class UIBuilder:
 
     def hourly(self, hourlyForecast):
         for i in range(0, 5):
-            print(hourlyForecast['data'][i]['time'])
             hourlyForecast['data'][i]
             panel = self._hourly(hourlyForecast['data'][i])
             self.ui.paste(panel, ((80 * i), 226), panel)
