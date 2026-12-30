@@ -12,17 +12,20 @@ class UIBuilder:
     def __init__(self):
         self.ui = Image.open(baseUi).convert('RGB')
 
-    def date(self, date):
+    def date(self, date_time):
         panel = self._createPanel((400, 30)) 
 
-        weekday = date.strftime("%A")
-        month = date.strftime("%B")
-        day = date.strftime("%d")
-        year = date.strftime("%Y")
+        weekday = date_time.strftime("%A")
+        month = date_time.strftime("%B")
+        day = date_time.strftime("%d")
+        year = date_time.strftime("%Y")
+        time = date_time.time().strftime('%I:%M %p')
 
         date_string = '{}, {} {}, {}'.format(weekday, month, day, year)
 
         ImageDraw.Draw(panel).text((5,6), date_string, fill='black', \
+            font=ImageFont.truetype('Roboto-Medium.ttf', 15))
+        ImageDraw.Draw(panel).text((325,6), time, fill='black', \
             font=ImageFont.truetype('Roboto-Medium.ttf', 15))
         self.ui.paste(panel, (0, 0), panel)
 
@@ -47,6 +50,7 @@ class UIBuilder:
 
     def hourly(self, hourlyForecast):
         for i in range(0, 5):
+            print(hourlyForecast['data'][i]['time'])
             hourlyForecast['data'][i]
             panel = self._hourly(hourlyForecast['data'][i])
             self.ui.paste(panel, ((80 * i), 226), panel)
