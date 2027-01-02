@@ -14,11 +14,11 @@ ICON_DIRS = {
     'hourly': RESOURCES_DIR / 'icons' / 'hourly',
 }
 
-# Spleen bitmap fonts (installed via fonts-spleen). Use at native pixel sizes.
-SPLEEN_DIR = Path('/usr/share/fonts/opentype/spleen')
-FONT_SMALL = str(SPLEEN_DIR / 'spleen-6x12.otf')   # 12px
-FONT_MEDIUM = str(SPLEEN_DIR / 'spleen-8x16.otf')  # 16px
-FONT_LARGE = str(SPLEEN_DIR / 'spleen-16x32.otf')  # 32px
+# Roboto Medium (installed via fonts-roboto).
+ROBOTO_DIR = Path('/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF')
+FONT_SMALL = str(ROBOTO_DIR / 'Roboto-Medium.ttf')   # 13px
+FONT_MEDIUM = str(ROBOTO_DIR / 'Roboto-Medium.ttf')  # 15px
+FONT_LARGE = str(ROBOTO_DIR / 'Roboto-Medium.ttf')   # 35px
 
 # Display resolution for 4in2 display
 EPD_WIDTH  = 400
@@ -29,20 +29,25 @@ GRAY2 = 0xC0
 GRAY3 = 0x80  # gray
 GRAY4 = 0x00  # Blackest
 
+CARDINAL_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
+
+def _cardinal_direction(degrees):
+    """Convert a wind bearing in degrees to a cardinal direction."""
+    index = int((degrees + 22.5) / 45) % 8
+    return CARDINAL_DIRECTIONS[index]
+
 class UIBuilder:
     def __init__(self):
         self.ui = Image.new("L", (EPD_WIDTH, EPD_HEIGHT), 255)
         draw = ImageDraw.Draw(self.ui)
-        draw.line([(0, 25), (399, 25)], fill=GRAY2, width=1)
-        draw.line([(10, 120), (391, 120)], fill=GRAY2, width=1)
-        draw.line([(10, 220), (391, 220)], fill=GRAY2, width=1)
+        draw.line([(0, 25), (399, 25)], fill=GRAY3, width=1)
+        draw.line([(10, 120), (391, 120)], fill=GRAY3, width=1)
+        draw.line([(10, 220), (391, 220)], fill=GRAY3, width=1)
 
 
     def date(self, date_time):
         panel = self._createPanel((400, 25))
         draw = ImageDraw.Draw(panel)
-        draw.fontmode = "1"
-
         weekday = date_time.strftime("%A")
         month = date_time.strftime("%B")
         day = date_time.strftime("%d")
@@ -52,9 +57,9 @@ class UIBuilder:
         date_string = '{}, {} {} {}'.format(weekday, month, day, year)
 
         draw.text((5, 6), date_string, fill='black',
-            font=ImageFont.truetype(FONT_MEDIUM, 16))
+            font=ImageFont.truetype(FONT_MEDIUM, 15))
         draw.text((325, 6), time, fill='black',
-            font=ImageFont.truetype(FONT_MEDIUM, 16))
+            font=ImageFont.truetype(FONT_MEDIUM, 15))
         self.ui.paste(panel, (0, 0), panel)
 
         return self
@@ -70,9 +75,9 @@ class UIBuilder:
         return self
 
     def daily(self, dailyForecast):
-        for i in range(0, 5):
+        for i in range(0, 4):
             panel = self._daily(dailyForecast['data'][i + 1])
-            self.ui.paste(panel, ((80 * i), 121), panel)
+            self.ui.paste(panel, ((100 * i), 121), panel)
 
         return self
 
@@ -89,8 +94,6 @@ class UIBuilder:
     def _currently(self, conditions):
         panel = self._createPanel((280, 95))
         draw = ImageDraw.Draw(panel)
-        draw.fontmode = "1"
-
         icon = self._getIcon('currently', conditions['icon'])
         panel.paste(icon, (10, 5), icon)
 
@@ -99,97 +102,94 @@ class UIBuilder:
         summary = conditions['summary']
         humidity = str(int(conditions['humidity'] * 100))
         wind = str(int(conditions['windGust']))
+        wind_direction = _cardinal_direction(conditions['windBearing'])
 
         # Draw temperature.
         w = draw.textlength("{}\xb0".format(temperature),
-            font=ImageFont.truetype(FONT_LARGE, 32))
+            font=ImageFont.truetype(FONT_LARGE, 35))
         draw.text((90 + (190 - w) / 2, 2), "{}\xb0".format(temperature),
-            fill='black', font=ImageFont.truetype(FONT_LARGE, 32))
+            fill='black', font=ImageFont.truetype(FONT_LARGE, 35))
 
         # Draw 'feels like' temperature.
         w = draw.textlength("Feels like {}\xb0".format(feelsLike),
-            font=ImageFont.truetype(FONT_SMALL, 12))
+            font=ImageFont.truetype(FONT_SMALL, 13))
         draw.text((90 + (190 - w) / 2, 41), "Feels like {}\xb0".format(feelsLike),
-            fill='black', font=ImageFont.truetype(FONT_SMALL, 12))
+            fill='black', font=ImageFont.truetype(FONT_SMALL, 13))
 
         # Draw summary.
         w = draw.textlength("{}".format(summary),
-            font=ImageFont.truetype(FONT_MEDIUM, 16))
+            font=ImageFont.truetype(FONT_MEDIUM, 15))
         draw.text((90 + (190 - w) / 2, 55), "{}".format(summary),
-            fill='black', font=ImageFont.truetype(FONT_MEDIUM, 16))
+            fill='black', font=ImageFont.truetype(FONT_MEDIUM, 15))
 
         # Draw humidity.
         w = draw.textlength("Humidity: {}%".format(humidity),
-            font=ImageFont.truetype(FONT_SMALL, 12))
+            font=ImageFont.truetype(FONT_SMALL, 13))
         draw.text(((180 + (190 / 2) - w) / 2, 75), "Humidity: {}%".format(humidity),
-            fill='black', font=ImageFont.truetype(FONT_SMALL, 12))
+            fill='black', font=ImageFont.truetype(FONT_SMALL, 13))
 
         # Draw wind.
-        w = draw.textlength("Wind: {} mph".format(wind),
-            font=ImageFont.truetype(FONT_SMALL, 12))
-        draw.text((90 + (190 / 2) + ((190 / 2) - w) / 2, 75), "Wind: {} mph".format(wind),
-            fill='black', font=ImageFont.truetype(FONT_SMALL, 12))
+        w = draw.textlength("Wind: {} mph {}".format(wind, wind_direction),
+            font=ImageFont.truetype(FONT_SMALL, 13))
+        draw.text((90 + (190 / 2) + ((190 / 2) - w) / 2, 75), "Wind: {} mph {}".format(wind, wind_direction),
+            fill='black', font=ImageFont.truetype(FONT_SMALL, 13))
 
         return panel
 
     def _daily(self, conditions):
-        panel = self._createPanel((85, 99))
+        panel = self._createPanel((99, 99))
         draw = ImageDraw.Draw(panel)
-        draw.fontmode = "1"
-
         day = datetime.fromtimestamp(
             conditions['time']).strftime("%A")
         w = draw.textlength("{}".format(day),
-            font=ImageFont.truetype(FONT_SMALL, 12))
-        draw.text((((79 - w) / 2), 5), day, fill='black',
-            font=ImageFont.truetype(FONT_SMALL, 12))
+            font=ImageFont.truetype(FONT_SMALL, 13))
+        draw.text((((99 - w) / 2), 5), day, fill='black',
+            font=ImageFont.truetype(FONT_SMALL, 13))
 
         icon = self._getIcon('daily', conditions['icon'])
-        panel.paste(icon, ((80 - 55) // 2, 15), icon)
+        panel.paste(icon, ((100 - 55) // 2, 15), icon)
 
         highTemp = int(conditions['temperatureHigh'])
         lowTemp = int(conditions['temperatureLow'])
 
         w = draw.textlength("{}\xb0 / {}\xb0".format(highTemp, lowTemp),
-            font=ImageFont.truetype(FONT_SMALL, 12))
-        draw.text(((79-w)/2, 65), "{}\xb0 / {}\xb0".format(lowTemp, highTemp),
-            fill='black', font=ImageFont.truetype(FONT_SMALL, 12))
+            font=ImageFont.truetype(FONT_SMALL, 13))
+        draw.text(((99 - w) / 2, 65), "{}\xb0 / {}\xb0".format(lowTemp, highTemp),
+            fill='black', font=ImageFont.truetype(FONT_SMALL, 13))
 
         w = draw.textlength(conditions['summary'],
-            font=ImageFont.truetype(FONT_SMALL, 12))
+            font=ImageFont.truetype(FONT_SMALL, 13))
 
-        if w > 79:
+        if w > 99:
             w = draw.textlength(self._getSummaryFromIcon(conditions['icon']),
-                font=ImageFont.truetype(FONT_SMALL, 12))
+                font=ImageFont.truetype(FONT_SMALL, 13))
 
-        draw.text(((79 - w) / 2, 80), self._getSummaryFromIcon(conditions['icon']),
-            fill='black', font=ImageFont.truetype(FONT_SMALL, 12))
+        draw.text(((99 - w) / 2, 80), self._getSummaryFromIcon(conditions['icon']),
+            fill='black', font=ImageFont.truetype(FONT_SMALL, 13))
 
         return panel
 
     def _hourly(self, conditions):
         panel = self._createPanel((79, 99))
         draw = ImageDraw.Draw(panel)
-        draw.fontmode = "1"
-
         time = datetime.fromtimestamp(conditions['time'])
         time = "{} {}".format(int(time.strftime("%I")), time.strftime('%p'))
 
         w = draw.textlength("{}".format(time),
-            font=ImageFont.truetype(FONT_SMALL, 12))
+            font=ImageFont.truetype(FONT_SMALL, 13))
         draw.text((((79 - w) / 2), 2), time, fill='black',
-            font=ImageFont.truetype(FONT_SMALL, 12))
+            font=ImageFont.truetype(FONT_SMALL, 13))
 
         icon = self._getIcon('hourly', conditions['icon'])
-        panel.paste(icon, ((80-55) // 2, 9), icon)
+        panel.paste(icon, ((80 - 55) // 2, 9), icon)
 
         temp = int(conditions['temperature'])
         feelsLike = int(conditions['apparentTemperature'])
 
-        w = draw.textlength("{}\xb0/{}\xb0".format(temp, feelsLike),
-            font=ImageFont.truetype(FONT_SMALL, 12))
-        draw.text(((79-w)/2, 58), "{}\xb0/{}\xb0".format(temp, feelsLike),
-            fill='black', font=ImageFont.truetype(FONT_SMALL, 12))
+        w = draw.textlength("{}\xb0 / {}\xb0".format(temp, feelsLike),
+            font=ImageFont.truetype(FONT_SMALL, 13))
+        draw.text(((79 - w) / 2, 58), "{}\xb0 / {}\xb0".format(temp, feelsLike),
+            fill='black', font=ImageFont.truetype(FONT_SMALL, 13))
 
         return panel
 
@@ -237,9 +237,9 @@ class UIBuilder:
         if icon == 'cloudy':
             return 'Cloudy'
         if icon == 'partly-cloudy-day':
-            return 'Part.Cloudy'
+            return 'Part. Cloudy'
         if icon == 'partly-cloudy-night':
-            return 'Part.Cloudy'
+            return 'Part. Cloudy'
         if icon == 'thunderstorm':
             return 'Thunderstorm'
 
