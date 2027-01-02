@@ -1,2 +1,2 @@
 cd /opt/weatherbox/server/
-python weatherbox.py
+python3 -m weatherbox
